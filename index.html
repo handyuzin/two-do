@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171519"><title>Two do</title>
+<style>
+:root{--bg:#171519;--panel:#211e23;--panel2:#29252b;--pink:#e9a9c4;--pink2:#f4c8d9;--text:#f6f0f3;--muted:#aaa0a8;--line:#39323a;--danger:#d98a9b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 15px;background:var(--pink);color:#261b22;font-weight:700}
+button.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.small{padding:7px 10px;font-size:13px}
+input,textarea{width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:#171519;color:var(--text);outline:none}input:focus,textarea:focus{border-color:var(--pink)}
+.wrap{max-width:900px;margin:auto;padding:24px 18px 60px}.hidden{display:none!important}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}h1{font-size:28px;letter-spacing:-1px;margin:0;color:var(--pink2)}.sub{font-size:13px;color:var(--muted);margin-top:5px}
+.login{max-width:390px;margin:10vh auto;background:var(--panel);padding:28px;border:1px solid var(--line);border-radius:22px}.login h1{margin-bottom:8px}.login p{color:var(--muted);font-size:14px;line-height:1.6}.field{margin:14px 0}.field label{display:block;font-size:13px;color:var(--muted);margin:0 0 7px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.tabs button{background:var(--panel2);color:var(--muted);border:1px solid var(--line)}.tabs button.active{background:var(--pink);color:#261b22;border-color:var(--pink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}.card h2{font-size:17px;margin:0 0 14px}.row{display:flex;gap:9px;align-items:center}.row input{flex:1;min-width:0}.muted{color:var(--muted);font-size:13px}.items{display:grid;gap:8px;margin-top:14px}.item{display:flex;align-items:center;gap:10px;background:var(--panel2);padding:11px 12px;border-radius:12px}.item input[type=checkbox]{width:18px;height:18px;accent-color:var(--pink)}.item .name{flex:1;overflow-wrap:anywhere}.item.done .name{text-decoration:line-through;color:var(--muted)}.item button{background:transparent;color:var(--muted);padding:4px 7px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.empty{color:var(--muted);font-size:13px;padding:12px 2px}.status{font-size:12px;color:var(--muted);min-height:18px;margin-top:10px}.date{max-width:190px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.wrap{padding:18px 14px 40px}header{align-items:flex-start}.login{margin:7vh 14px}}
+</style>
+</head>
+<body>
+<div id="login" class="login">
+<h1>Two do</h1><p>우리 둘의 하루를 함께 정리해요.</p>
+<div class="field"><label>공유 계정 이메일</label><input id="email" type="email" autocomplete="username" placeholder="Supabase에 등록한 이메일"></div>
+<div class="field"><label>비밀번호</label><input id="password" type="password" autocomplete="current-password" placeholder="비밀번호"></div>
+<button id="loginBtn" style="width:100%">로그인</button><div id="loginStatus" class="status"></div>
+<p class="muted">두 기기에서 같은 아이디와 비밀번호로 로그인하면 같은 목록을 함께 볼 수 있어요.</p>
+</div>
+<div id="app" class="wrap hidden">
+<header><div><h1>Two do</h1><div class="sub">우리 둘의 작은 공동 공간</div></div><button id="logout" class="ghost small">로그아웃</button></header>
+<nav class="tabs">
+<button class="active" data-tab="tasks">할 일</button><button data-tab="calendar">달력</button><button data-tab="shopping">장보기</button><button data-tab="anniversaries">기념일</button>
+</nav>
+<section id="tasks" class="panel">
+<div class="card"><h2>새로운 할 일</h2><div class="row"><input id="taskTitle" placeholder="예: 주말에 장보기"><button id="addTask">추가</button></div><div class="row" style="margin-top:9px"><select id="assignee" style="background:#171519;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px"><option>함께</option><option>뉴띵</option><option>봉구</option></select><input id="taskDate" class="date" type="date"></div><div id="taskList" class="items"></div></div>
+</section>
+<section id="calendar" class="panel hidden">
+<div class="card"><h2>일정 추가</h2><input id="eventTitle" placeholder="일정 이름"><div class="row" style="margin-top:9px"><input id="eventDate" type="date"><input id="eventPlace" placeholder="장소 (선택)"></div><textarea id="eventMemo" rows="2" placeholder="메모 (선택)" style="margin-top:9px"></textarea><button id="addEvent" style="margin-top:9px">일정 추가</button><div id="eventList" class="items"></div></div>
+</section>
+<section id="shopping" class="panel hidden">
+<div class="card"><h2>함께 살 것</h2><div class="row"><input id="shopTitle" placeholder="예: 우유"><button id="addShop">추가</button></div><div id="shopList" class="items"></div></div>
+</section>
+<section id="anniversaries" class="panel hidden">
+<div class="card"><h2>기념일 추가</h2><input id="annTitle" placeholder="예: 우리가 처음 만난 날"><div class="row" style="margin-top:9px"><input id="annDate" type="date"><input id="annMemo" placeholder="메모 (선택)"></div><button id="addAnn" style="margin-top:9px">기념일 추가</button><div id="annList" class="items"></div></div>
+</section>
+<div id="appStatus" class="status"></div>
+</div>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL='https://saahujmhcrmdwwbpmahw.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_AiyM83Au6zPOXpSS-hBmiw_aeEdWeVh';
+const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+let currentUser=null, channel=null;
+function status(msg,login=false){$(login?'loginStatus':'appStatus').textContent=msg}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showApp(on){$('login').classList.toggle('hidden',on);$('app').classList.toggle('hidden',!on)}
+async function boot(){const {data:{session}}=await supabase.auth.getSession();if(session){currentUser=session.user;showApp(true);await refresh();subscribe()}else showApp(false)}
+$('loginBtn').onclick=async()=>{status('로그인 중…',true);const email=$('email').value.trim();if(!email){status('공유 계정 이메일을 입력해 주세요.',true);return}
+const {data,error}=await supabase.auth.signInWithPassword({email,password:$('password').value});
+if(error){status('로그인 실패: '+error.message,true);return}currentUser=data.user;showApp(true);status('로그인 완료');await refresh();subscribe()};
+$('logout').onclick=async()=>{if(channel)await supabase.removeChannel(channel);await supabase.auth.signOut();currentUser=null;showApp(false)};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))});
+async function load(table,order='created_at'){const {data,error}=await supabase.from(table).select('*').order(order,{ascending:true});if(error)throw error;return data||[]}
+function renderList(target,rows,kind){const box=$(target);box.innerHTML='';if(!rows.length){box.innerHTML='<div class="empty">아직 등록된 항목이 없어요.</div>';return}
+for(const r of rows){const el=document.createElement('div');el.className='item'+(r.is_done?' done':'');let extra=kind==='tasks'?`<span class="muted">${esc(r.assignee)}${r.due_date?' · '+esc(r.due_date):''}</span>`:((kind==='events'||kind==='ann')?`<span class="muted">${esc(r.event_date)}</span>`:'');
+el.innerHTML=`${kind==='tasks'||kind==='shop'?`<input type="checkbox" ${r.is_done?'checked':''} aria-label="완료">`:''}<span class="name">${esc(r.title)}</span>${extra}<button aria-label="삭제">삭제</button>`;
+const cb=el.querySelector('input');if(cb)cb.onchange=async()=>{const {error}=await supabase.from(kind==='tasks'?'tasks':'shopping_items').update({is_done:cb.checked}).eq('id',r.id);if(error)status(error.message);else refresh()};
+el.querySelector('button').onclick=async()=>{const table={tasks:'tasks',shop:'shopping_items',events:'date_events',ann:'anniversaries'}[kind];const {error}=await supabase.from(table).delete().eq('id',r.id);if(error)status(error.message);else refresh()};box.append(el)}}
+async function refresh(){try{const [t,e,s,a]=await Promise.all([load('tasks'),load('date_events','event_date'),load('shopping_items'),load('anniversaries','event_date')]);renderList('taskList',t,'tasks');renderList('eventList',e,'events');renderList('shopList',s,'shop');renderList('annList',a,'ann');status('동기화됨')}catch(e){status('데이터를 불러오지 못했어요: '+e.message)}}
+async function add(table,obj,input){const v=$(input).value.trim();if(!v){status('내용을 입력해 주세요.');return}const {error}=await supabase.from(table).insert({...obj,title:v});if(error){status('저장 실패: '+error.message);return}$(input).value='';await refresh()}
+$('addTask').onclick=()=>add('tasks',{assignee:$('assignee').value,due_date:$('taskDate').value||null},'taskTitle');
+$('addShop').onclick=()=>add('shopping_items',{},'shopTitle');
+$('addEvent').onclick=async()=>{const title=$('eventTitle').value.trim(),date=$('eventDate').value;if(!title||!date){status('일정 이름과 날짜를 입력해 주세요.');return}const {error}=await supabase.from('date_events').insert({title,event_date:date,place:$('eventPlace').value,memo:$('eventMemo').value});if(error){status(error.message);return}['eventTitle','eventDate','eventPlace','eventMemo'].forEach(x=>$(x).value='');refresh()};
+$('addAnn').onclick=async()=>{const title=$('annTitle').value.trim(),date=$('annDate').value;if(!title||!date){status('기념일 이름과 날짜를 입력해 주세요.');return}const {error}=await supabase.from('anniversaries').insert({title,event_date:date,memo:$('annMemo').value});if(error){status(error.message);return}['annTitle','annDate','annMemo'].forEach(x=>$(x).value='');refresh()};
+function subscribe(){if(channel)supabase.removeChannel(channel);channel=supabase.channel('two-do-shared').on('postgres_changes',{event:'*',schema:'public'},()=>refresh()).subscribe()}
+boot();
+</script>
+</body></html>
