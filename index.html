@@ -56,7 +56,7 @@ function sharedAuthEmail(sharedId) {
   const normalized = sharedId.trim().toLowerCase();
   if(!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(normalized)) throw new Error('아이디는 영문 소문자와 숫자, . _ - 를 사용해 3~32자로 입력해 주세요.');
   const encoded = btoa(String.fromCharCode(...new TextEncoder().encode(normalized))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  return `user-${encoded}@twodo.app`;
+  return `user-${encoded}@twodo.invalid`;
 }
 
 async function load(table, order='created_at') { const {data,error}=await supabase.from(table).select('*').order(order,{ascending:true}); if(error) throw error; return data||[]; }
