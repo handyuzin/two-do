@@ -16,13 +16,13 @@
 <main id="login" class="login">
   <h1>Two do</h1><p>우리 둘의 하루를 함께 정리해요.</p>
   <form id="authForm">
-    <div class="field"><label for="email">이메일</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="sharedId">공동 아이디</label><input id="sharedId" type="text" autocomplete="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]+" title="영문, 숫자, 마침표, 밑줄, 하이픈으로 3~32자" required></div>
     <div class="field"><label for="password">비밀번호</label><input id="password" type="password" autocomplete="current-password" minlength="6" required></div>
     <button id="authSubmit" type="submit" style="width:100%">로그인</button>
   </form>
   <button id="authMode" type="button" class="ghost" style="width:100%;margin-top:8px">새 계정 만들기</button>
   <div id="loginStatus" class="status" role="status" aria-live="polite"></div>
-  <p class="muted">두 기기에서 같은 계정으로 로그인하면 함께 사용할 수 있어요.</p>
+  <p class="muted">공동 아이디와 비밀번호를 정해 두 기기에서 똑같이 사용하세요.</p>
 </main>
 
 <main id="app" class="wrap hidden">
@@ -52,6 +52,13 @@ function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c =>
 function showApp(isLoggedIn) { $('login').classList.toggle('hidden',isLoggedIn); $('app').classList.toggle('hidden',!isLoggedIn); }
 function authMessage(error) { if(error?.message==='Failed to fetch') return 'Supabase에 연결할 수 없어요. config.js의 Project URL과 네트워크를 확인해 주세요.'; return error?.message || '요청을 처리하지 못했어요.'; }
 
+function sharedAuthEmail(sharedId) {
+  const normalized = sharedId.trim().toLowerCase();
+  if(!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(normalized)) throw new Error('아이디는 영문 소문자와 숫자, . _ - 를 사용해 3~32자로 입력해 주세요.');
+  const encoded = btoa(String.fromCharCode(...new TextEncoder().encode(normalized))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return `user-${encoded}@twodo.app`;
+}
+
 async function load(table, order='created_at') { const {data,error}=await supabase.from(table).select('*').order(order,{ascending:true}); if(error) throw error; return data||[]; }
 async function refresh() {
   if(!supabase) return;
@@ -76,12 +83,15 @@ async function boot() {
 
 $('authForm').addEventListener('submit',async event=>{
   event.preventDefault(); if(!supabase) { await boot(); return; }
-  const email=$('email').value.trim(),password=$('password').value;
+  let email;
+  try { email=sharedAuthEmail($('sharedId').value); }
+  catch(error) { setStatus(error.message,true,true); return; }
+  const password=$('password').value;
   $('authSubmit').disabled=true; setStatus(authMode==='login'?'로그인 중…':'계정 만드는 중…',true);
   try {
     const result=authMode==='login' ? await supabase.auth.signInWithPassword({email,password}) : await supabase.auth.signUp({email,password});
     if(result.error) throw result.error;
-    if(authMode==='signup' && !result.data.session) { setStatus('계정이 만들어졌어요. 이메일 인증을 마친 뒤 로그인해 주세요.',true); return; }
+    if(authMode==='signup' && !result.data.session) { setStatus('계정은 만들어졌지만 Supabase에서 이메일 확인을 요구하고 있어요. 관리자 설정에서 이메일 확인을 꺼야 공동 아이디로 바로 로그인할 수 있어요.',true,true); return; }
     showApp(true); setStatus('로그인 완료'); await refresh(); attachRealtime();
   } catch(error) { setStatus(authMessage(error),true,true); }
   finally { $('authSubmit').disabled=false; }
